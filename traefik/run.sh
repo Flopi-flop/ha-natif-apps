@@ -72,7 +72,10 @@ jq -n --slurpfile o "$O" --arg plugin "$PLUGIN" '$o[0] as $o | {http: {
   }}}},
   routers: ($o.routes | map({key: .nom, value: {
     rule: ("Host(`" + (if .hote == "@" then $o.domaine else .hote + "." + $o.domaine end) + "`)"),
-    service: .nom, entryPoints: ["websecure"], tls: {certResolver: "dynu"}
+    # Le joker ici, sur chaque routeur : un `tls` de routeur remplace celui du point d entrée,
+    # domaines compris (constaté le 2026-11-07 : certificat du seul sous-domaine sinon).
+    service: .nom, entryPoints: ["websecure"],
+    tls: {certResolver: "dynu", domains: [{main: $o.domaine, sans: ["*." + $o.domaine]}]}
   }}) | from_entries),
   services: ($o.routes | map({key: .nom, value: {loadBalancer: {servers: [{url: .cible}]}}}) | from_entries)
 }}' > /data/dynamique.yml
