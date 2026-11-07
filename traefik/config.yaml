@@ -1,0 +1,44 @@
+# App Traefik des box HA natif (brique B4 de ha_natif).
+# `version` suit le tag de l'image dans le Dockerfile : Renovate monte les deux dans la même PR.
+name: Traefik
+version: "3.7.17"
+slug: traefik
+description: Reverse proxy HTTPS (certificat joker Dynu) protégé par CrowdSec
+url: https://github.com/Flopi-flop/ha-natif-apps/tree/main/traefik
+arch:
+  - amd64
+  - aarch64
+# Traefik est le processus 1 et gère lui-même ses signaux : pas de s6.
+init: false
+startup: services
+boot: auto
+# Seul le 443 est publié sur la box : jamais le port de HA (spec B4).
+ports:
+  443/tcp: 443
+ports_description:
+  443/tcp: HTTPS (à rediriger depuis le routeur du client)
+watchdog: tcp://[HOST]:[PORT:443]
+options:
+  domaine: ""
+  acme_essai: false
+  dynu_cle_api: ""
+  routes:
+    - nom: homeassistant
+      hote: "@"
+      cible: http://homeassistant:80
+  crowdsec_lapi: 424ccef4-crowdsec:8080
+  crowdsec_cle: ""
+  crowdsec_panne: laisser
+  niveau_journal: INFO
+schema:
+  domaine: match(^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$)
+  acme_essai: bool
+  dynu_cle_api: password
+  routes:
+    - nom: match(^[a-z0-9-]+$)
+      hote: match(^(@|[a-z0-9]([a-z0-9-]*[a-z0-9])?)$)
+      cible: url
+  crowdsec_lapi: str
+  crowdsec_cle: password
+  crowdsec_panne: list(laisser|bloquer)
+  niveau_journal: list(DEBUG|INFO|WARN|ERROR)

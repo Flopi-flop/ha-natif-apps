@@ -1,0 +1,12 @@
+# Apps des box HA natif
+
+Dépôt d'Apps Home Assistant des box du projet `ha_natif` (liste fermée, versionnée). À ajouter
+dans Paramètres › Apps › Boutique › Dépôts : `https://github.com/Flopi-flop/ha-natif-apps`
+(`box acces` le fait).
+
+| App | Rôle |
+|---|---|
+| [`traefik`](traefik/DOCS.md) | Reverse proxy HTTPS, certificat joker Dynu, bouncer CrowdSec |
+
+Les Apps sont construites par le Supervisor sur la box (image officielle + ce dépôt). Renovate
+monte les versions : correctifs fusionnés seuls, mineures et majeures en PR.

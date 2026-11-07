@@ -1,0 +1,37 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "description": "Correctifs fusionnés seuls ; mineures et majeures en PR à valider (décision Q22 bis, 2026-11-07).",
+  "ignoreTests": true,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Version de l'App = tag de l'image Traefik du Dockerfile, montées ensemble.",
+      "managerFilePatterns": ["/^traefik/config\\.yaml$/"],
+      "matchStrings": ["version: \"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "traefik",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Plugin CrowdSec figé dans le Dockerfile.",
+      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "matchStrings": ["# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)\\nARG [A-Z_]+=(?<currentValue>\\S+)"]
+    }
+  ],
+  "packageRules": [
+    {
+      "matchDepNames": ["traefik"],
+      "groupName": "traefik"
+    },
+    {
+      "matchUpdateTypes": ["patch"],
+      "automerge": true,
+      "automergeType": "branch"
+    },
+    {
+      "matchUpdateTypes": ["minor", "major"],
+      "automerge": false
+    }
+  ]
+}

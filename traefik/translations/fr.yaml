@@ -1,0 +1,26 @@
+configuration:
+  domaine:
+    name: Sous-domaine
+    description: Sous-domaine Dynu du foyer (ex. maison-durand.dynu.net). Home Assistant est servi à sa racine, les autres services en <service>.<sous-domaine>.
+  acme_essai:
+    name: Certificat d'essai
+    description: Autorité d'essai de Let's Encrypt (certificat non reconnu par les navigateurs). Pour les tests seulement.
+  dynu_cle_api:
+    name: Clé API Dynu
+    description: Clé API du compte Dynu du client, pour le certificat joker (défi DNS).
+  routes:
+    name: Routes
+    description: "Un service par ligne : nom, hôte (@ pour la racine) et adresse interne."
+  crowdsec_lapi:
+    name: API locale de CrowdSec
+    description: Hôte et port de l'App CrowdSec.
+  crowdsec_cle:
+    name: Clé du bouncer CrowdSec
+    description: Clé enregistrée dans CrowdSec (cscli bouncers add).
+  crowdsec_panne:
+    name: CrowdSec en panne
+    description: « laisser » garde la box joignable sans protection (et l'administrateur est prévenu) ; « bloquer » refuse tout.
+  niveau_journal:
+    name: Niveau du journal
+network:
+  443/tcp: HTTPS (à rediriger depuis le routeur du client)
