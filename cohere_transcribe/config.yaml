@@ -1,0 +1,21 @@
+# App Cohere Transcribe des box HA natif (brique B9c de ha_natif).
+name: Cohere Transcribe
+version: "1.0.0"
+slug: cohere_transcribe
+description: Reconnaissance vocale en français sur la puce graphique de la box, sans envoyer de son à l'extérieur
+url: https://github.com/Flopi-flop/ha-natif-apps/tree/main/cohere_transcribe
+arch:
+  - amd64
+startup: services
+boot: auto
+# Donne /dev/dri (puce graphique Intel).
+video: true
+discovery:
+  - wyoming
+# Le modèle se retélécharge : 1,4 Go de moins dans chaque sauvegarde.
+backup_exclude:
+  - "*.gguf*"
+options:
+  modele: 2b
+schema:
+  modele: list(2b|nano)

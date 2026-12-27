@@ -1,0 +1,4 @@
+configuration:
+  modele:
+    name: Modèle
+    description: "2b (conseillé) : le plus juste, environ 1,4 Go de mémoire et 1,2 s par phrase. nano : environ 0,7 Go et 0,5 s, avec plus d'erreurs. Le changer télécharge le nouveau modèle."

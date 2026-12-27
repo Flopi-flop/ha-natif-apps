@@ -7,6 +7,7 @@ dans Paramètres › Apps › Boutique › Dépôts : `https://github.com/Flopi-
 | App | Rôle |
 |---|---|
 | [`traefik`](traefik/DOCS.md) | Reverse proxy HTTPS, certificat joker Dynu, bouncer CrowdSec |
+| [`cohere_transcribe`](cohere_transcribe/DOCS.md) | Reconnaissance vocale en français sur la puce graphique (Wyoming) |
 
 Les Apps sont construites par le Supervisor sur la box (image officielle + ce dépôt). Renovate
 monte les versions : correctifs fusionnés seuls, mineures et majeures en PR.
