@@ -1,0 +1,21 @@
+# App Synthèse vocale des box HA natif (brique B9d de ha_natif).
+name: Synthèse vocale
+version: "1.0.0"
+slug: synthese_vocale
+description: Voix de l'assistant en français, fabriquée sur la box, sans envoyer de texte à l'extérieur
+url: https://github.com/Flopi-flop/ha-natif-apps/tree/main/synthese_vocale
+arch:
+  - amd64
+startup: services
+boot: auto
+discovery:
+  - wyoming
+# Les modèles se retéléchargent.
+backup_exclude:
+  - "modeles/**"
+options:
+  moteur: neutts
+schema:
+  moteur: list(neutts|phonon)
+  voix: str?
+  jeton_huggingface: password?

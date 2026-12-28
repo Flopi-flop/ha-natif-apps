@@ -1,0 +1,10 @@
+configuration:
+  moteur:
+    name: Moteur
+    description: "neutts (conseillé) : rien à créer. phonon : usage personnel seulement, avec un compte Hugging Face. Le changer télécharge le nouveau modèle."
+  voix:
+    name: Voix par défaut
+    description: "Vide : celle du moteur (camille ou solene). NeuTTS : camille, chloe, louis. Phonon : solene, noemie, augustin, jules, lucien. L'assistant peut en choisir une autre."
+  jeton_huggingface:
+    name: Jeton Hugging Face
+    description: Pour Phonon seulement. Jeton de lecture d'un compte qui a accepté les conditions du modèle.
