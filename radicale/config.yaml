@@ -1,0 +1,22 @@
+# App Radicale des box HA natif (brique B35 de ha_natif).
+# `version` suit le tag de l'image dans le Dockerfile : Renovate monte les deux dans la même PR ; « -N » : changement de l'App seule.
+name: Radicale
+version: "3.9.4"
+slug: radicale
+description: Agendas et contacts du foyer (CalDAV, CardDAV), avec un agenda familial partagé, sans rien envoyer à l'extérieur
+url: https://github.com/Flopi-flop/ha-natif-apps/tree/main/radicale
+arch:
+  - amd64
+  - aarch64
+startup: services
+boot: auto
+# Le port 5232 n'est pas publié sur la box : seuls Traefik et Home Assistant y accèdent, par le réseau des Apps.
+options:
+  utilisateurs: []
+  niveau_journal: warning
+schema:
+  utilisateurs:
+    - identifiant: match(^[a-z0-9]([a-z0-9._-]*[a-z0-9])?$)
+      mot_de_passe: password?
+  mot_de_passe_famille: password?
+  niveau_journal: list(debug|info|warning|error)

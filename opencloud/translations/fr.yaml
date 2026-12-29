@@ -1,0 +1,12 @@
+configuration:
+  adresse:
+    name: Adresse
+    description: Adresse ouverte dans le navigateur, sans barre à la fin (ex. https://fichiers.maison-durand.dynu.net).
+  mot_de_passe_admin:
+    name: Mot de passe de l'administrateur
+    description: "Compte « admin ». Lu au premier démarrage seulement ; peut être vidé ensuite."
+  personnes:
+    name: Personnes
+    description: "Un compte par personne : identifiant (minuscules), nom affiché, mot de passe. Le mot de passe n'est lu qu'à la création et peut être vidé ensuite."
+  niveau_journal:
+    name: Niveau du journal

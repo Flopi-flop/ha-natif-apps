@@ -8,8 +8,24 @@
       "customType": "regex",
       "description": "Version de l'App = tag de l'image Traefik du Dockerfile, montées ensemble.",
       "managerFilePatterns": ["/^traefik/config\\.yaml$/"],
-      "matchStrings": ["version: \"(?<currentValue>[^\"]+)\""],
+      "matchStrings": ["version: \"(?<currentValue>[^\"-]+)(?:-\\d+)?\""],
       "depNameTemplate": "traefik",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Version de l'App = tag de l'image OpenCloud du Dockerfile (dépôt du canal stable), montées ensemble.",
+      "managerFilePatterns": ["/^opencloud/config\\.yaml$/"],
+      "matchStrings": ["version: \"(?<currentValue>[^\"-]+)(?:-\\d+)?\""],
+      "depNameTemplate": "opencloudeu/opencloud",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Version de l'App = tag de l'image Radicale du Dockerfile, montées ensemble.",
+      "managerFilePatterns": ["/^radicale/config\\.yaml$/"],
+      "matchStrings": ["version: \"(?<currentValue>[^\"-]+)(?:-\\d+)?\""],
+      "depNameTemplate": "ghcr.io/kozea/radicale",
       "datasourceTemplate": "docker"
     },
     {
@@ -23,6 +39,14 @@
     {
       "matchDepNames": ["traefik"],
       "groupName": "traefik"
+    },
+    {
+      "matchDepNames": ["opencloudeu/opencloud"],
+      "groupName": "opencloud"
+    },
+    {
+      "matchDepNames": ["ghcr.io/kozea/radicale"],
+      "groupName": "radicale"
     },
     {
       "matchUpdateTypes": ["patch"],

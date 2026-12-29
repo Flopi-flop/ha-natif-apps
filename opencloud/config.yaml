@@ -1,0 +1,36 @@
+# App OpenCloud des box HA natif (brique B33 de ha_natif).
+# `version` suit le tag de l'image dans le Dockerfile : Renovate monte les deux dans la même PR ; « -N » : changement de l'App seule.
+name: OpenCloud
+version: "9.1.2"
+slug: opencloud
+description: Fichiers du foyer dans le navigateur et sur le téléphone, rangés en clair sur le disque de données
+url: https://github.com/Flopi-flop/ha-natif-apps/tree/main/opencloud
+arch:
+  - amd64
+  - aarch64
+startup: services
+boot: auto
+# Le disque de données : /share/donnees (montage du Supervisor).
+map:
+  - share:rw
+# Le port 9200 n'est pas publié sur la box : seul Traefik y accède, par le réseau des Apps.
+# App arrêtée pendant la sauvegarde : sa base est copiée dans un état cohérent. Les fichiers, eux, n'y sont pas.
+backup: cold
+# Index de recherche et vignettes : refaits tout seuls.
+backup_exclude:
+  - "opencloud/search/**"
+  - "opencloud/thumbnails/**"
+# Le temps de fermer proprement la base et les envois en cours.
+timeout: 60
+options:
+  adresse: ""
+  personnes: []
+  niveau_journal: error
+schema:
+  adresse: match(^https://[a-z0-9]([a-z0-9.-]*[a-z0-9])?$)
+  mot_de_passe_admin: password?
+  personnes:
+    - identifiant: match(^[a-z0-9]([a-z0-9._-]*[a-z0-9])?$)
+      nom: str
+      mot_de_passe: password?
+  niveau_journal: list(debug|info|warn|error)

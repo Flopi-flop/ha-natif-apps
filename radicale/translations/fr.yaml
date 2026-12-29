@@ -1,0 +1,9 @@
+configuration:
+  utilisateurs:
+    name: Personnes
+    description: "Un compte par personne : identifiant (minuscules) et mot de passe. Mot de passe vide : celui déjà en place est gardé."
+  mot_de_passe_famille:
+    name: Mot de passe du compte « famille »
+    description: "Facultatif. Ce compte ne voit que l'agenda familial : c'est celui de Home Assistant."
+  niveau_journal:
+    name: Niveau du journal
