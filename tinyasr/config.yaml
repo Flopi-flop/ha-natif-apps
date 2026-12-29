@@ -1,0 +1,17 @@
+# App TinyASR des box HA natif (brique B9e de ha_natif).
+name: TinyASR
+version: "1.0.0"
+slug: tinyasr
+description: Reconnaissance vocale légère en français sur le processeur de la box, sans envoyer de son à l'extérieur
+url: https://github.com/Flopi-flop/ha-natif-apps/tree/main/tinyasr
+arch:
+  - amd64
+startup: services
+boot: auto
+# Lit les noms des pièces, des appareils et des personnes, pour mieux les reconnaître.
+homeassistant_api: true
+discovery:
+  - wyoming
+# Le modèle se retélécharge.
+backup_exclude:
+  - "modeles/**"
