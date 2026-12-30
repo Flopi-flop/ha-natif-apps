@@ -1,9 +1,9 @@
 # App Traefik des box HA natif (brique B4 de ha_natif).
-# `version` suit le tag de l'image dans le Dockerfile : Renovate monte les deux dans la même PR.
+# `version` suit le tag de l'image dans le Dockerfile : Renovate monte les deux dans la même PR ; « -N » : changement de l'App seule.
 name: Traefik
-version: "3.7.17"
+version: "3.7.17-1"
 slug: traefik
-description: Reverse proxy HTTPS (certificat joker Dynu) protégé par CrowdSec
+description: Reverse proxy HTTPS (certificat joker Dynu) de la maison et du tunnel, entrée publique séparée
 url: https://github.com/Flopi-flop/ha-natif-apps/tree/main/traefik
 arch:
   - amd64
@@ -12,11 +12,13 @@ arch:
 init: false
 startup: services
 boot: auto
-# Seul le 443 est publié sur la box : jamais le port de HA (spec B4).
+# Jamais le port de HA (spec B4). Le 8443 n'écoute que si une route est publique (spec B11).
 ports:
   443/tcp: 443
+  8443/tcp: 8443
 ports_description:
-  443/tcp: HTTPS (à rediriger depuis le routeur du client)
+  443/tcp: "HTTPS, entrée interne : la maison et le tunnel (à ne pas rediriger)"
+  8443/tcp: "HTTPS, entrée publique : seulement les routes marquées publiques"
 watchdog: tcp://[HOST]:[PORT:443]
 options:
   domaine: ""
@@ -26,6 +28,13 @@ options:
     - nom: homeassistant
       hote: "@"
       cible: http://homeassistant:80
+  reseaux_internes:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 100.64.0.0/10
+    - fc00::/7
+    - fe80::/10
   crowdsec_lapi: 424ccef4-crowdsec:8080
   crowdsec_cle: ""
   crowdsec_panne: laisser
@@ -38,6 +47,9 @@ schema:
     - nom: match(^[a-z0-9-]+$)
       hote: match(^(@|[a-z0-9]([a-z0-9-]*[a-z0-9])?)$)
       cible: url
+      publique: bool?
+  reseaux_internes:
+    - match(^[0-9a-fA-F:.]+/[0-9]{1,3}$)
   crowdsec_lapi: str
   crowdsec_cle: password
   crowdsec_panne: list(laisser|bloquer)

@@ -10,7 +10,10 @@ configuration:
     description: Clé API du compte Dynu du client, pour le certificat joker (défi DNS).
   routes:
     name: Routes
-    description: "Un service par ligne : nom, hôte (@ pour la racine) et adresse interne."
+    description: "Un service par ligne : nom, hôte (@ pour la racine) et adresse interne. « publique : true » l'inscrit aussi sur l'entrée publique (8443) ; refusé pour Home Assistant, le coffre, le DNS et l'accès de l'assistant."
+  reseaux_internes:
+    name: Réseaux de l'entrée interne
+    description: Adresses admises sur le 443 (la maison, le tunnel) ; toute autre reçoit un refus. Liste vide, déconseillé, l'entrée est ouverte à Internet et passe par CrowdSec.
   crowdsec_lapi:
     name: API locale de CrowdSec
     description: Hôte et port de l'App CrowdSec.
@@ -19,8 +22,9 @@ configuration:
     description: Clé enregistrée dans CrowdSec (cscli bouncers add).
   crowdsec_panne:
     name: CrowdSec en panne
-    description: « laisser » garde la box joignable sans protection (et l'administrateur est prévenu) ; « bloquer » refuse tout.
+    description: Pour l'entrée interne ouverte à Internet seulement. « laisser » garde la box joignable sans protection (et l'administrateur est prévenu) ; « bloquer » refuse tout. L'entrée publique refuse toujours tout.
   niveau_journal:
     name: Niveau du journal
 network:
-  443/tcp: HTTPS (à rediriger depuis le routeur du client)
+  443/tcp: "HTTPS, entrée interne : la maison et le tunnel (à ne pas rediriger)"
+  8443/tcp: "HTTPS, entrée publique : seulement les routes marquées publiques"
