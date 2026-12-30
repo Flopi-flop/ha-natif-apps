@@ -112,6 +112,16 @@ premier_demarrage() {
 
 a_mot_de_passe() { jq -e --arg q "$1" 'any(.personnes[]; .identifiant == $q and (.mot_de_passe // "") != "")' "$O" >/dev/null; }
 
+# Disque remplacé par un neuf : les comptes sont dans la base, les espaces étaient sur l'ancien. `indexes` est créé par OpenCloud
+# à son premier démarrage : absent, ce disque ne l'a jamais servi. Sans cela, l'App se dirait prête sans espace « Commun ».
+disque_neuf() {
+  local t
+  [ -f "$AMORCES/.commun" ] && [ ! -d "$RACINE/indexes" ] || return 0
+  dire "disque de données neuf : les comptes restent, espaces à recréer."
+  rm -f "$AMORCES/.commun"; touch "$AMORCES/.commun.en-cours"
+  for t in "$AMORCES"/*; do [ ! -f "$t" ] || mv "$t" "$AMORCES/.$(basename "$t").en-cours"; done
+}
+
 # Un dossier sans témoin n'a pas été créé par cette instance. « .en-cours » : créé par elle, mais pas terminé.
 ecarter_etrangers() {
   local i
@@ -221,6 +231,7 @@ servir() {
   setfattr -n user.box.essai -v 1 "$sonde" 2>/dev/null || { rm -f "$sonde"; stop "$DISQUE ne garde pas les attributs étendus : il faut un disque en ext4."; }
   rm -f "$sonde"
   [ -f /data/config/opencloud.yaml ] || premier_demarrage
+  disque_neuf
   ecarter_etrangers
   opencloud server & SERVEUR=$!
   rm -f "$ATTENTE"

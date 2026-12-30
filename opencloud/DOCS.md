@@ -32,6 +32,7 @@ les anciennes métadonnées y restent ; les partages entre personnes et les lien
 
 - **ext4 obligatoire**, monté en `/share/donnees` avec le témoin `.box-donnees` (posés par `box disque`).
 - Disque absent ou débranché : OpenCloud s'arrête et l'App attend son retour, sans rien écrire ailleurs.
+- Disque remplacé par un neuf (témoin posé par `box disque`) : les comptes restent, les espaces sont recréés vides.
 - Ne pas supprimer les dossiers cachés `.oc-nodes`, `.oc-tmp`, `.Trash`, ni `indexes` et `uploads`.
 
 ## Sauvegarde et limites
