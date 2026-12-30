@@ -13,6 +13,7 @@ AMORCES=/data/amorces
 ATTENTE=/tmp/en-attente              # lu par le contrôle de santé de l'image
 API=http://127.0.0.1:9200/graph
 ROLE_EDITEUR=58c63c02-1d89-4572-916a-870abc5a1b7d   # « Peut modifier » d'un espace, identifiant fixe d'OpenCloud
+ROLE_UTILISATEUR=d7beeea8-8ff4-406b-8fb6-ab2dd81e6b11   # « User » : sans lui, un compte n'a droit à aucun espace privé
 
 opt() { jq -r "$1" "$O"; }
 dire() { echo "[box] $*"; }
@@ -167,6 +168,11 @@ personne() { # <identifiant>
     [ -n "$uid" ] || return 1
   fi
   touch "$AMORCES/.$qui.en-cours"
+  # OpenCloud crée le compte, puis lui donne son rôle : coupé entre les deux, le compte reste sans droit pour toujours.
+  if admin GET "v1.0/users/$uid/appRoleAssignments" | jq -e '(.value // []) == []' >/dev/null; then
+    jq -n --arg u "$uid" --arg a "$(admin GET v1.0/applications | jq -r '.value[0].id')" --arg r "$ROLE_UTILISATEUR" \
+      '{principalId: $u, resourceId: $a, appRoleId: $r}' | admin POST "v1.0/users/$uid/appRoleAssignments" >/dev/null || return 1
+  fi
   # L'espace privé ne naît qu'à la première lecture de ses espaces par la personne elle-même.
   jeton_qui=$(jeton "$qui"); [ -n "$jeton_qui" ] || return 1
   for essai in 1 2 3 4 5 6; do
