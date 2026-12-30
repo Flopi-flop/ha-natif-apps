@@ -115,11 +115,16 @@ a_mot_de_passe() { jq -e --arg q "$1" 'any(.personnes[]; .identifiant == $q and 
 # Disque remplacé par un neuf : les comptes sont dans la base, les espaces étaient sur l'ancien. `indexes` est créé par OpenCloud
 # à son premier démarrage : absent, ce disque ne l'a jamais servi. Sans cela, l'App se dirait prête sans espace « Commun ».
 disque_neuf() {
-  local t
+  local t i
   [ -f "$AMORCES/.commun" ] && [ ! -d "$RACINE/indexes" ] || return 0
   dire "disque de données neuf : les comptes restent, espaces à recréer."
+  # Le partage réseau a pu y refaire des dossiers avant nous.
+  ecarter espaces/commun; ecarter personnes/admin
   rm -f "$AMORCES/.commun"; touch "$AMORCES/.commun.en-cours"
-  for t in "$AMORCES"/*; do [ ! -f "$t" ] || mv "$t" "$AMORCES/.$(basename "$t").en-cours"; done
+  for t in "$AMORCES"/*; do
+    [ -f "$t" ] || continue
+    i=$(basename "$t"); ecarter "personnes/$i"; mv "$t" "$AMORCES/.$i.en-cours"
+  done
 }
 
 # Un dossier sans témoin n'a pas été créé par cette instance. « .en-cours » : créé par elle, mais pas terminé.

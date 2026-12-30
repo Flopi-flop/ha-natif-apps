@@ -1,7 +1,7 @@
 # App OpenCloud des box HA natif (brique B33 de ha_natif).
 # `version` suit le tag de l'image dans le Dockerfile : Renovate monte les deux dans la même PR ; « -N » : changement de l'App seule.
 name: OpenCloud
-version: "9.1.2-3"
+version: "9.1.2-4"
 slug: opencloud
 description: Fichiers du foyer dans le navigateur et sur le téléphone, rangés en clair sur le disque de données
 url: https://github.com/Flopi-flop/ha-natif-apps/tree/main/opencloud
