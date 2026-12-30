@@ -13,7 +13,6 @@ AMORCES=/data/amorces
 ATTENTE=/tmp/en-attente              # lu par le contrôle de santé de l'image
 API=http://127.0.0.1:9200/graph
 ROLE_EDITEUR=58c63c02-1d89-4572-916a-870abc5a1b7d   # « Peut modifier » d'un espace, identifiant fixe d'OpenCloud
-ROLE_UTILISATEUR=d7beeea8-8ff4-406b-8fb6-ab2dd81e6b11   # « User » : sans lui, un compte n'a droit à aucun espace privé
 
 opt() { jq -r "$1" "$O"; }
 dire() { echo "[box] $*"; }
@@ -159,20 +158,20 @@ commun() {
 personne() { # <identifiant>
   local qui=$1 uid essai jeton_qui
   uid=$(admin GET v1.0/users | jq -r --arg q "$qui" '[.value[]? | select(.onPremisesSamAccountName == $q)][0].id // ""') || return 1
-  if [ -z "$uid" ]; then
+  # OpenCloud crée le compte, puis pose son mot de passe, puis son rôle : coupé entre deux, le compte est inutilisable et le
+  # reste. « .compte » : création commencée par l'App, jamais finie ; rien n'y est encore rangé, elle se refait en entier.
+  if [ -z "$uid" ] || [ -f "$AMORCES/.$qui.compte" ]; then
     if ! a_mot_de_passe "$qui"; then
-      dire "ERREUR : « $qui » n'a pas de mot de passe, compte non créé."; return 1
+      dire "ERREUR : « $qui » n'a pas de mot de passe, compte non créé (relancer \`box fichiers\`)."; return 1
     fi
+    [ -z "$uid" ] || admin DELETE "v1.0/users/$uid" </dev/null >/dev/null || return 1
+    touch "$AMORCES/.$qui.compte"
     uid=$(jq --arg q "$qui" '.personnes[] | select(.identifiant == $q) | {onPremisesSamAccountName: .identifiant,
             displayName: .nom, passwordProfile: {password: .mot_de_passe}}' "$O" | admin POST v1.0/users | jq -r '.id // ""')
     [ -n "$uid" ] || return 1
+    rm -f "$AMORCES/.$qui.compte"
   fi
   touch "$AMORCES/.$qui.en-cours"
-  # OpenCloud crée le compte, puis lui donne son rôle : coupé entre les deux, le compte reste sans droit pour toujours.
-  if admin GET "v1.0/users/$uid/appRoleAssignments" | jq -e '(.value // []) == []' >/dev/null; then
-    jq -n --arg u "$uid" --arg a "$(admin GET v1.0/applications | jq -r '.value[0].id')" --arg r "$ROLE_UTILISATEUR" \
-      '{principalId: $u, resourceId: $a, appRoleId: $r}' | admin POST "v1.0/users/$uid/appRoleAssignments" >/dev/null || return 1
-  fi
   # L'espace privé ne naît qu'à la première lecture de ses espaces par la personne elle-même.
   jeton_qui=$(jeton "$qui"); [ -n "$jeton_qui" ] || return 1
   for essai in 1 2 3 4 5 6; do
